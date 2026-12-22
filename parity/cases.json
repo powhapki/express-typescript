@@ -1,0 +1,37 @@
+[
+	{ "name": "health: get", "method": "GET", "path": "/health-check" },
+	{ "name": "health: trailing slash", "method": "GET", "path": "/health-check/" },
+	{ "name": "health: uppercase", "method": "GET", "path": "/HEALTH-CHECK" },
+	{ "name": "health: post", "method": "POST", "path": "/health-check" },
+	{
+		"name": "health: client request id",
+		"method": "GET",
+		"path": "/health-check",
+		"headers": { "X-Request-Id": "parity-test" }
+	},
+	{ "name": "users: list", "method": "GET", "path": "/users" },
+	{ "name": "users: by id", "method": "GET", "path": "/users/1" },
+	{ "name": "users: not found", "method": "GET", "path": "/users/999" },
+	{ "name": "users: non-numeric id", "method": "GET", "path": "/users/abc" },
+	{ "name": "users: zero id", "method": "GET", "path": "/users/0" },
+	{ "name": "users: trailing slash", "method": "GET", "path": "/users/" },
+	{ "name": "users: uppercase", "method": "GET", "path": "/USERS" },
+	{
+		"name": "users: invalid json",
+		"method": "POST",
+		"path": "/users",
+		"headers": { "Content-Type": "application/json" },
+		"body": "{bad"
+	},
+	{
+		"name": "users: empty json",
+		"method": "POST",
+		"path": "/users",
+		"headers": { "Content-Type": "application/json" },
+		"body": ""
+	},
+	{ "name": "docs: swagger json", "method": "GET", "path": "/swagger.json" },
+	{ "name": "docs: ui root", "method": "GET", "path": "/" },
+	{ "name": "unknown: get", "method": "GET", "path": "/does-not-exist" },
+	{ "name": "unknown: delete", "method": "DELETE", "path": "/does-not-exist" }
+]

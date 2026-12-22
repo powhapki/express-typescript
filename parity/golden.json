@@ -1,0 +1,715 @@
+[
+	{
+		"name": "health: get",
+		"status": 200,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": true,
+			"message": "Service is healthy",
+			"responseObject": null,
+			"statusCode": 200
+		}
+	},
+	{
+		"name": "health: trailing slash",
+		"status": 200,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": true,
+			"message": "Service is healthy",
+			"responseObject": null,
+			"statusCode": 200
+		}
+	},
+	{
+		"name": "health: uppercase",
+		"status": 200,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": true,
+			"message": "Service is healthy",
+			"responseObject": null,
+			"statusCode": 200
+		}
+	},
+	{
+		"name": "health: post",
+		"status": 200,
+		"contentType": "text/html",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": "<non-json>"
+	},
+	{
+		"name": "health: client request id",
+		"status": 200,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": true,
+			"message": "Service is healthy",
+			"responseObject": null,
+			"statusCode": 200
+		}
+	},
+	{
+		"name": "users: list",
+		"status": 200,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": true,
+			"message": "Users found",
+			"responseObject": [
+				{
+					"id": 1,
+					"name": "Alice",
+					"email": "alice@example.com",
+					"age": 42,
+					"createdAt": "<volatile>",
+					"updatedAt": "<volatile>"
+				},
+				{
+					"id": 2,
+					"name": "Robert",
+					"email": "Robert@example.com",
+					"age": 21,
+					"createdAt": "<volatile>",
+					"updatedAt": "<volatile>"
+				}
+			],
+			"statusCode": 200
+		}
+	},
+	{
+		"name": "users: by id",
+		"status": 200,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": true,
+			"message": "User found",
+			"responseObject": {
+				"id": 1,
+				"name": "Alice",
+				"email": "alice@example.com",
+				"age": 42,
+				"createdAt": "<volatile>",
+				"updatedAt": "<volatile>"
+			},
+			"statusCode": 200
+		}
+	},
+	{
+		"name": "users: not found",
+		"status": 404,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": false,
+			"message": "User not found",
+			"responseObject": null,
+			"statusCode": 404
+		}
+	},
+	{
+		"name": "users: non-numeric id",
+		"status": 400,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": false,
+			"message": "Invalid input: params.id: ID must be a numeric value",
+			"responseObject": null,
+			"statusCode": 400
+		}
+	},
+	{
+		"name": "users: zero id",
+		"status": 400,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": false,
+			"message": "Invalid input: params.id: ID must be a positive number",
+			"responseObject": null,
+			"statusCode": 400
+		}
+	},
+	{
+		"name": "users: trailing slash",
+		"status": 200,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": true,
+			"message": "Users found",
+			"responseObject": [
+				{
+					"id": 1,
+					"name": "Alice",
+					"email": "alice@example.com",
+					"age": 42,
+					"createdAt": "<volatile>",
+					"updatedAt": "<volatile>"
+				},
+				{
+					"id": 2,
+					"name": "Robert",
+					"email": "Robert@example.com",
+					"age": 21,
+					"createdAt": "<volatile>",
+					"updatedAt": "<volatile>"
+				}
+			],
+			"statusCode": 200
+		}
+	},
+	{
+		"name": "users: uppercase",
+		"status": 200,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"success": true,
+			"message": "Users found",
+			"responseObject": [
+				{
+					"id": 1,
+					"name": "Alice",
+					"email": "alice@example.com",
+					"age": 42,
+					"createdAt": "<volatile>",
+					"updatedAt": "<volatile>"
+				},
+				{
+					"id": 2,
+					"name": "Robert",
+					"email": "Robert@example.com",
+					"age": 21,
+					"createdAt": "<volatile>",
+					"updatedAt": "<volatile>"
+				}
+			],
+			"statusCode": 200
+		}
+	},
+	{
+		"name": "users: invalid json",
+		"status": 400,
+		"contentType": "text/html",
+		"headers": {
+			"x-request-id": false,
+			"x-ratelimit-limit": false,
+			"x-ratelimit-remaining": false,
+			"x-ratelimit-reset": false,
+			"ratelimit-policy": false,
+			"ratelimit-limit": false,
+			"ratelimit-remaining": false,
+			"ratelimit-reset": false,
+			"access-control-allow-credentials": false,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": false,
+			"location": false
+		},
+		"body": "<non-json>"
+	},
+	{
+		"name": "users: empty json",
+		"status": 200,
+		"contentType": "text/html",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": "<non-json>"
+	},
+	{
+		"name": "docs: swagger json",
+		"status": 200,
+		"contentType": "application/json",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": {
+			"openapi": "3.0.0",
+			"info": {
+				"version": "1.0.0",
+				"title": "Swagger API"
+			},
+			"externalDocs": {
+				"description": "View the raw OpenAPI Specification in JSON format",
+				"url": "/swagger.json"
+			},
+			"components": {
+				"schemas": {
+					"User": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "number"
+							},
+							"name": {
+								"type": "string"
+							},
+							"email": {
+								"type": "string",
+								"format": "email"
+							},
+							"age": {
+								"type": "number"
+							},
+							"createdAt": "<volatile>",
+							"updatedAt": "<volatile>"
+						},
+						"required": [
+							"id",
+							"name",
+							"email",
+							"age",
+							"createdAt",
+							"updatedAt"
+						]
+					}
+				},
+				"parameters": {}
+			},
+			"paths": {
+				"/health-check": {
+					"get": {
+						"tags": [
+							"Health Check"
+						],
+						"responses": {
+							"200": {
+								"description": "Success",
+								"content": {
+									"application/json": {
+										"schema": {
+											"type": "object",
+											"properties": {
+												"success": {
+													"type": "boolean"
+												},
+												"message": {
+													"type": "string"
+												},
+												"responseObject": {
+													"nullable": true
+												},
+												"statusCode": {
+													"type": "number"
+												}
+											},
+											"required": [
+												"success",
+												"message",
+												"statusCode"
+											]
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				"/users": {
+					"get": {
+						"tags": [
+							"User"
+						],
+						"responses": {
+							"200": {
+								"description": "Success",
+								"content": {
+									"application/json": {
+										"schema": {
+											"type": "object",
+											"properties": {
+												"success": {
+													"type": "boolean"
+												},
+												"message": {
+													"type": "string"
+												},
+												"responseObject": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "number"
+															},
+															"name": {
+																"type": "string"
+															},
+															"email": {
+																"type": "string",
+																"format": "email"
+															},
+															"age": {
+																"type": "number"
+															},
+															"createdAt": "<volatile>",
+															"updatedAt": "<volatile>"
+														},
+														"required": [
+															"id",
+															"name",
+															"email",
+															"age",
+															"createdAt",
+															"updatedAt"
+														]
+													}
+												},
+												"statusCode": {
+													"type": "number"
+												}
+											},
+											"required": [
+												"success",
+												"message",
+												"statusCode"
+											]
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				"/users/{id}": {
+					"get": {
+						"tags": [
+							"User"
+						],
+						"parameters": [
+							{
+								"schema": {
+									"type": "string"
+								},
+								"required": true,
+								"name": "id",
+								"in": "path"
+							}
+						],
+						"responses": {
+							"200": {
+								"description": "Success",
+								"content": {
+									"application/json": {
+										"schema": {
+											"type": "object",
+											"properties": {
+												"success": {
+													"type": "boolean"
+												},
+												"message": {
+													"type": "string"
+												},
+												"responseObject": {
+													"type": "object",
+													"properties": {
+														"id": {
+															"type": "number"
+														},
+														"name": {
+															"type": "string"
+														},
+														"email": {
+															"type": "string",
+															"format": "email"
+														},
+														"age": {
+															"type": "number"
+														},
+														"createdAt": "<volatile>",
+														"updatedAt": "<volatile>"
+													},
+													"required": [
+														"id",
+														"name",
+														"email",
+														"age",
+														"createdAt",
+														"updatedAt"
+													]
+												},
+												"statusCode": {
+													"type": "number"
+												}
+											},
+											"required": [
+												"success",
+												"message",
+												"statusCode"
+											]
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	{
+		"name": "docs: ui root",
+		"status": 200,
+		"contentType": "text/html",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": "<non-json>"
+	},
+	{
+		"name": "unknown: get",
+		"status": 200,
+		"contentType": "text/html",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": "<non-json>"
+	},
+	{
+		"name": "unknown: delete",
+		"status": 200,
+		"contentType": "text/html",
+		"headers": {
+			"x-request-id": true,
+			"x-ratelimit-limit": true,
+			"x-ratelimit-remaining": true,
+			"x-ratelimit-reset": true,
+			"ratelimit-policy": true,
+			"ratelimit-limit": true,
+			"ratelimit-remaining": true,
+			"ratelimit-reset": true,
+			"access-control-allow-credentials": true,
+			"content-security-policy": true,
+			"x-content-type-options": true,
+			"strict-transport-security": true,
+			"location": false
+		},
+		"body": "<non-json>"
+	}
+]
