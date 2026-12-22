@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { maxHeaderSize } from "node:http";
+import { parse as legacyUrlParse } from "node:url";
 import cors from "@fastify/cors";
 import etag from "@fastify/etag";
 import helmet from "@fastify/helmet";
@@ -11,7 +12,7 @@ import { sendFinalHandler } from "@/fastify-app/finalHandler";
 import { fresh } from "@/fastify-app/fresh";
 import { registerJsonBodyParser } from "@/fastify-app/jsonBody";
 import { registerRateLimit } from "@/fastify-app/rateLimit";
-import { badUrlMarker, rawPathname } from "@/fastify-app/requestTarget";
+import { badUrlMarker, originalRequestUrl, rawPathname } from "@/fastify-app/requestTarget";
 import { healthCheckRoutes } from "@/fastify-app/routes/healthCheck";
 import { openAPIRoutes, swaggerUiNotFoundHandler } from "@/fastify-app/routes/openAPI";
 import { userRoutes } from "@/fastify-app/routes/users";
@@ -65,6 +66,22 @@ export async function buildServer() {
 
 	server.addHook("onRoute", (routeOptions) => {
 		if (routeOptions.method === "GET") routeOptions.method = ["GET", "HEAD"];
+	});
+
+	// Express's router returns 404 via finalhandler before middleware when legacy url.parse rejects the raw target.
+	server.addHook("onRequest", async (request, reply) => {
+		const originalUrl = originalRequestUrl(request.raw);
+		try {
+			legacyUrlParse(originalUrl);
+		} catch {
+			const savedUrl = request.raw.url;
+			request.raw.url = originalUrl;
+			try {
+				return sendFinalHandler(request, reply);
+			} finally {
+				request.raw.url = savedUrl;
+			}
+		}
 	});
 
 	registerJsonBodyParser(server);

@@ -62,11 +62,16 @@ export function createOpenAPIRoutes(swaggerUiRoot = defaultSwaggerUiRoot) {
 			reply.raw.once("finish", onDone);
 			reply.raw.once("close", onDone);
 
-			swaggerAssetMiddleware(request.raw, reply.raw, (error) => {
+			try {
+				swaggerAssetMiddleware(request.raw, reply.raw, (error) => {
+					cleanup();
+					if (error) resolveOutcome({ type: "error", error });
+					else resolveOutcome({ type: "fallthrough" });
+				});
+			} catch (error) {
 				cleanup();
-				if (error) resolveOutcome({ type: "error", error });
-				else resolveOutcome({ type: "fallthrough" });
-			});
+				resolveOutcome({ type: "error", error });
+			}
 		});
 
 		if (outcome.type === "served") {

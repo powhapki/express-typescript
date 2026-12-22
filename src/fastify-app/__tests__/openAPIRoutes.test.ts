@@ -102,6 +102,13 @@ describe("Fastify OpenAPI Router", () => {
 				const dirRedirect = await rawHttpGet(port, "http://localhost/.#frag");
 				expect(dirRedirect.status).toBe(StatusCodes.MOVED_PERMANENTLY);
 				expect(dirRedirect.headers.location).toBe("http://localhost/./#frag");
+
+				for (const target of ["http://%FF@localhost/swagger-ui.css", "http://%ZZ@localhost/swagger-ui.css"]) {
+					const badUserinfo = await rawHttpGet(port, target);
+					expect(badUserinfo.status).toBe(StatusCodes.NOT_FOUND);
+					expect(badUserinfo.headers["content-type"]).toContain("text/html");
+					expect(badUserinfo.body).toContain("Cannot GET resource");
+				}
 			} finally {
 				await wireApp.close();
 			}
