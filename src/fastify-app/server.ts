@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
+import { maxHeaderSize } from "node:http";
 import cors from "@fastify/cors";
 import etag from "@fastify/etag";
 import helmet from "@fastify/helmet";
 import Fastify from "fastify";
+import { StatusCodes } from "http-status-codes";
 
 import { env } from "@/common/utils/envConfig";
+import { fresh } from "@/fastify-app/fresh";
 import { registerRateLimit } from "@/fastify-app/rateLimit";
 import { healthCheckRoutes } from "@/fastify-app/routes/healthCheck";
 import { userRoutes } from "@/fastify-app/routes/users";
@@ -19,8 +22,19 @@ export async function buildServer() {
 		trustProxy: true,
 		// Express uses Node's default 5s keep-alive timeout; Fastify defaults to 72s.
 		keepAliveTimeout: 5000,
-		// Express accepts case-insensitive paths and optional trailing slashes (D3).
-		routerOptions: { caseSensitive: false, ignoreTrailingSlash: true },
+		// Express runs the GET handler for HEAD (see onRoute below); Fastify's generated HEAD routes force a content-length on 304s.
+		exposeHeadRoutes: false,
+		routerOptions: {
+			// Express accepts case-insensitive paths and optional trailing slashes (D3).
+			caseSensitive: false,
+			ignoreTrailingSlash: true,
+			// Express has no route-parameter length cap (only Node's header size limit); Fastify defaults to 100 and answers 414.
+			maxParamLength: maxHeaderSize,
+		},
+	});
+
+	server.addHook("onRoute", (routeOptions) => {
+		if (routeOptions.method === "GET") routeOptions.method = ["GET", "HEAD"];
 	});
 
 	await server.register(cors, {
@@ -34,8 +48,28 @@ export async function buildServer() {
 	});
 	await server.register(helmet);
 	await registerRateLimit(server);
-	// Express generates weak ETags by default.
-	await server.register(etag, { weak: true });
+	// Express generates weak ETags by default. Its 304 rules differ from the plugin's, so the hook below decides 304s.
+	await server.register(etag, { weak: true, replyWith304: false });
+
+	// Express's res.send: 304 only for fresh GET/HEAD responses with a 2xx status (req.fresh), without entity headers.
+	server.addHook("onSend", async (request, reply, payload) => {
+		if (request.method !== "GET" && request.method !== "HEAD") return payload;
+		const status = reply.statusCode;
+		if (!((status >= StatusCodes.OK && status < StatusCodes.MULTIPLE_CHOICES) || status === StatusCodes.NOT_MODIFIED)) {
+			return payload;
+		}
+		const isFresh = fresh(request.headers, {
+			etag: reply.getHeader("etag") as string | undefined,
+			"last-modified": reply.getHeader("last-modified") as string | undefined,
+		});
+		if (!isFresh) return payload;
+		reply.code(StatusCodes.NOT_MODIFIED);
+		reply.removeHeader("content-type");
+		reply.removeHeader("content-length");
+		reply.removeHeader("transfer-encoding");
+		// A null payload is the only way Fastify sends a 304 without a content-length header.
+		return null;
+	});
 
 	server.addHook("onRequest", async (request, reply) => {
 		reply.header("X-Request-Id", request.id);
