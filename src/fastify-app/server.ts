@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { maxHeaderSize } from "node:http";
 import cors from "@fastify/cors";
 import etag from "@fastify/etag";
@@ -11,6 +11,12 @@ import { fresh } from "@/fastify-app/fresh";
 import { registerRateLimit } from "@/fastify-app/rateLimit";
 import { healthCheckRoutes } from "@/fastify-app/routes/healthCheck";
 import { userRoutes } from "@/fastify-app/routes/users";
+
+// Express's etag package format, <length hex>-<sha1 base64, 27 chars>, so tags work across both servers (D14).
+function expressEtagHash(payload: string | Buffer): string {
+	const body = typeof payload === "string" ? Buffer.from(payload, "utf8") : payload;
+	return `${body.length.toString(16)}-${createHash("sha1").update(body).digest("base64").substring(0, 27)}`;
+}
 
 export async function buildServer() {
 	const server = Fastify({
@@ -49,7 +55,7 @@ export async function buildServer() {
 	await server.register(helmet);
 	await registerRateLimit(server);
 	// Express generates weak ETags by default. Its 304 rules differ from the plugin's, so the hook below decides 304s.
-	await server.register(etag, { weak: true, replyWith304: false });
+	await server.register(etag, { weak: true, replyWith304: false, hashFn: expressEtagHash });
 
 	// Express's res.send: 304 only for fresh GET/HEAD responses with a 2xx status (req.fresh), without entity headers.
 	server.addHook("onSend", async (request, reply, payload) => {
