@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { StatusCodes } from "http-status-codes";
 import serveStatic from "serve-static";
-import getAbsoluteSwaggerFsPath from "swagger-ui-dist/absolute-path";
+import getAbsoluteSwaggerFsPath from "swagger-ui-dist/absolute-path.js";
 
 import { generateOpenAPIDocument } from "@/api-docs/openAPIDocumentGenerator";
 import { sendFinalHandler } from "@/fastify-app/finalHandler";
