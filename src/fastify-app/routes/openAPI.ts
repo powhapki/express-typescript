@@ -46,28 +46,27 @@ export function createOpenAPIRoutes(swaggerUiRoot = defaultSwaggerUiRoot) {
 
 		type AssetOutcome = { type: "served" } | { type: "fallthrough" } | { type: "error"; error: unknown };
 		const outcome = await new Promise<AssetOutcome>((resolveOutcome) => {
+			const savedUrl = request.raw.url;
+			// Keep the original wire target on req.url until serve-static finishes so async directory redirects preserve it.
+			request.raw.url = originalUrl;
+
+			const cleanup = () => {
+				reply.raw.off("finish", onDone);
+				reply.raw.off("close", onDone);
+				request.raw.url = savedUrl;
+			};
 			const onDone = () => {
 				cleanup();
 				resolveOutcome({ type: "served" });
 			};
-			const cleanup = () => {
-				reply.raw.off("finish", onDone);
-				reply.raw.off("close", onDone);
-			};
 			reply.raw.once("finish", onDone);
 			reply.raw.once("close", onDone);
 
-			const savedUrl = request.raw.url;
-			request.raw.url = originalUrl;
-			try {
-				swaggerAssetMiddleware(request.raw, reply.raw, (error) => {
-					cleanup();
-					if (error) resolveOutcome({ type: "error", error });
-					else resolveOutcome({ type: "fallthrough" });
-				});
-			} finally {
-				request.raw.url = savedUrl;
-			}
+			swaggerAssetMiddleware(request.raw, reply.raw, (error) => {
+				cleanup();
+				if (error) resolveOutcome({ type: "error", error });
+				else resolveOutcome({ type: "fallthrough" });
+			});
 		});
 
 		if (outcome.type === "served") {
