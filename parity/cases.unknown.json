@@ -1,0 +1,11 @@
+[
+	{ "name": "unknown: get", "method": "GET", "path": "/does-not-exist" },
+	{ "name": "unknown: delete", "method": "DELETE", "path": "/does-not-exist" },
+	{
+		"name": "unknown: post invalid json",
+		"method": "POST",
+		"path": "/does-not-exist",
+		"headers": { "Content-Type": "application/json" },
+		"body": "{bad"
+	}
+]

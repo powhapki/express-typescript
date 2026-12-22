@@ -1,0 +1,4 @@
+[
+	{ "name": "docs: swagger json", "method": "GET", "path": "/swagger.json" },
+	{ "name": "docs: ui root", "method": "GET", "path": "/" }
+]

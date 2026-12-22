@@ -1,0 +1,25 @@
+[
+	{ "name": "users: list", "method": "GET", "path": "/users" },
+	{ "name": "users: by id", "method": "GET", "path": "/users/1" },
+	{ "name": "users: not found", "method": "GET", "path": "/users/999" },
+	{ "name": "users: non-numeric id", "method": "GET", "path": "/users/abc" },
+	{ "name": "users: zero id", "method": "GET", "path": "/users/0" },
+	{ "name": "users: trailing slash", "method": "GET", "path": "/users/" },
+	{ "name": "users: uppercase", "method": "GET", "path": "/USERS" },
+	{ "name": "users: uppercase by id", "method": "GET", "path": "/USERS/1" },
+	{ "name": "users: by id trailing slash", "method": "GET", "path": "/users/1/" },
+	{
+		"name": "users: invalid json",
+		"method": "POST",
+		"path": "/users",
+		"headers": { "Content-Type": "application/json" },
+		"body": "{bad"
+	},
+	{
+		"name": "users: empty json",
+		"method": "POST",
+		"path": "/users",
+		"headers": { "Content-Type": "application/json" },
+		"body": ""
+	}
+]

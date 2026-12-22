@@ -1,0 +1,25 @@
+[
+	{ "name": "health: get", "method": "GET", "path": "/health-check" },
+	{ "name": "health: trailing slash", "method": "GET", "path": "/health-check/" },
+	{ "name": "health: uppercase", "method": "GET", "path": "/HEALTH-CHECK" },
+	{ "name": "health: post", "method": "POST", "path": "/health-check" },
+	{
+		"name": "health: client request id",
+		"method": "GET",
+		"path": "/health-check",
+		"headers": { "X-Request-Id": "parity-test" }
+	},
+	{ "name": "health: head", "method": "HEAD", "path": "/health-check" },
+	{
+		"name": "health: if-none-match",
+		"method": "GET",
+		"path": "/health-check",
+		"headers": { "If-None-Match": "*" }
+	},
+	{
+		"name": "health: cors preflight",
+		"method": "OPTIONS",
+		"path": "/health-check",
+		"headers": { "Origin": "http://localhost:8080", "Access-Control-Request-Method": "GET" }
+	}
+]
