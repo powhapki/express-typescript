@@ -68,14 +68,14 @@ export async function buildServer() {
 		if (routeOptions.method === "GET") routeOptions.method = ["GET", "HEAD"];
 	});
 
-	// Express's router uses parseurl (fastpath for slash-prefixed targets without control/space/#) and returns 404 before middleware on legacy url.parse failure.
+	// Express's router uses parseurl@1.3.3 (fastpath for slash-prefixed targets without its 8 fallback code points) and returns 404 before middleware on legacy url.parse failure.
+	const parseUrlFallbackChars = new Set([0x09, 0x0a, 0x0c, 0x0d, 0x20, 0x23, 0xa0, 0xfeff]);
 	server.addHook("onRequest", async (request, reply) => {
 		const originalUrl = originalRequestUrl(request.raw);
 		if (originalUrl.startsWith("/")) {
 			let fastPath = true;
 			for (let i = 1; i < originalUrl.length; i++) {
-				const code = originalUrl.charCodeAt(i);
-				if (code <= 0x20 || code === 0x23 || code === 0x7f) {
+				if (parseUrlFallbackChars.has(originalUrl.charCodeAt(i))) {
 					fastPath = false;
 					break;
 				}
