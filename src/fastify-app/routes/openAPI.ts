@@ -7,7 +7,7 @@ import getAbsoluteSwaggerFsPath from "swagger-ui-dist/absolute-path";
 
 import { generateOpenAPIDocument } from "@/api-docs/openAPIDocumentGenerator";
 import { sendFinalHandler } from "@/fastify-app/finalHandler";
-import { rawPathname } from "@/fastify-app/requestTarget";
+import { originalRequestUrl, rawPathname } from "@/fastify-app/requestTarget";
 import { generateSwaggerUiInit, swaggerUiHtml } from "@/fastify-app/swaggerUi";
 
 const openAPIDocument = generateOpenAPIDocument();
@@ -17,7 +17,7 @@ const swaggerUiRoot = getAbsoluteSwaggerFsPath();
 const swaggerAssetMiddleware = serveStatic(swaggerUiRoot, { index: false, fallthrough: false });
 
 export function swaggerUiNotFoundHandler(request: FastifyRequest, reply: FastifyReply) {
-	const target = (request.raw.url ?? "").split("?", 1)[0] ?? "";
+	const target = rawPathname(originalRequestUrl(request.raw));
 	if (target.endsWith("/package.json")) {
 		return reply.code(StatusCodes.NOT_FOUND).type("text/plain; charset=utf-8").send("Not Found");
 	}
@@ -28,25 +28,30 @@ export function swaggerUiNotFoundHandler(request: FastifyRequest, reply: Fastify
 }
 
 async function serveSwaggerAsset(request: FastifyRequest, reply: FastifyReply) {
-	const target = (request.raw.url ?? "").split("?", 1)[0] ?? "";
+	const originalUrl = originalRequestUrl(request.raw);
+	const target = rawPathname(originalUrl);
 	if (target.endsWith("/package.json") || target.endsWith("/swagger-ui-init.js")) {
 		return swaggerUiNotFoundHandler(request, reply);
 	}
 
+	const rawPath = rawPathname(originalUrl);
 	let decodedPath: string;
 	try {
-		decodedPath = decodeURIComponent(rawPathname(request.raw.url ?? ""));
+		decodedPath = decodeURIComponent(rawPath);
 	} catch {
 		return swaggerUiNotFoundHandler(request, reply);
 	}
 
 	const filePath = resolve(swaggerUiRoot, `.${decodedPath}`);
 	if (
-		decodedPath.endsWith("/") ||
-		dirname(filePath) !== swaggerUiRoot ||
-		!existsSync(filePath) ||
-		!statSync(filePath).isFile()
+		(decodedPath.endsWith("/") && (filePath !== swaggerUiRoot || rawPath.endsWith("/"))) ||
+		(filePath !== swaggerUiRoot && dirname(filePath) !== swaggerUiRoot) ||
+		!existsSync(filePath)
 	) {
+		return swaggerUiNotFoundHandler(request, reply);
+	}
+	const stats = statSync(filePath);
+	if (!stats.isFile() && (filePath !== swaggerUiRoot || !stats.isDirectory())) {
 		return swaggerUiNotFoundHandler(request, reply);
 	}
 
@@ -66,7 +71,7 @@ async function serveSwaggerAsset(request: FastifyRequest, reply: FastifyReply) {
 
 export async function openAPIRoutes(server: FastifyInstance) {
 	const swaggerJson = async (request: FastifyRequest, reply: FastifyReply) => {
-		const rawPath = rawPathname(request.raw.url ?? "");
+		const rawPath = rawPathname(originalRequestUrl(request.raw));
 		if (!/^\/swagger\.json\/?$/i.test(rawPath)) return reply.callNotFound();
 		return reply.type("application/json").send(openAPIDocument);
 	};
