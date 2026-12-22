@@ -8,6 +8,7 @@ import { StatusCodes } from "http-status-codes";
 
 import { env } from "@/common/utils/envConfig";
 import { fresh } from "@/fastify-app/fresh";
+import { registerJsonBodyParser } from "@/fastify-app/jsonBody";
 import { registerRateLimit } from "@/fastify-app/rateLimit";
 import { healthCheckRoutes } from "@/fastify-app/routes/healthCheck";
 import { openAPIRoutes } from "@/fastify-app/routes/openAPI";
@@ -48,6 +49,8 @@ export async function buildServer() {
 	server.addHook("onRoute", (routeOptions) => {
 		if (routeOptions.method === "GET") routeOptions.method = ["GET", "HEAD"];
 	});
+
+	registerJsonBodyParser(server);
 
 	await server.register(cors, {
 		// A function origin makes the plugin send Vary: Origin, as Express's cors does for a fixed origin.
