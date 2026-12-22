@@ -19,6 +19,8 @@ const TRACKED_HEADERS = [
 	"x-content-type-options",
 	"strict-transport-security",
 	"location",
+	"etag",
+	"retry-after",
 ];
 const DEFAULT_VOLATILE = ["createdAt", "updatedAt"];
 const VOLATILE_MARKER = "<volatile>";
@@ -90,6 +92,28 @@ function summarizeBody(text, volatileKeys) {
 	}
 }
 
+function headerValue(headers, name) {
+	if (!headers) return undefined;
+	const key = Object.keys(headers).find((k) => k.toLowerCase() === name);
+	return key === undefined ? undefined : headers[key];
+}
+
+function rateLimitResetKind(raw) {
+	if (raw === null) return null;
+	const value = Number(raw);
+	if (!Number.isFinite(value)) return "invalid";
+	return value > 1e9 ? "epoch" : "delta";
+}
+
+function requestOf(testCase) {
+	return {
+		method: testCase.method,
+		path: testCase.path,
+		headers: testCase.headers ?? null,
+		body: testCase.body ?? null,
+	};
+}
+
 async function runCase(base, testCase, volatileKeys) {
 	const res = await fetch(base + testCase.path, {
 		method: testCase.method,
@@ -101,13 +125,18 @@ async function runCase(base, testCase, volatileKeys) {
 	const rawType = res.headers.get("content-type");
 	const headers = {};
 	for (const name of TRACKED_HEADERS) headers[name] = res.headers.has(name);
-	return {
+	const result = {
 		name: testCase.name,
+		request: requestOf(testCase),
 		status: res.status,
 		contentType: rawType ? rawType.split(";")[0].trim().toLowerCase() : null,
 		headers,
-		body: summarizeBody(text, volatileKeys),
+		rateLimitResetKind: rateLimitResetKind(res.headers.get("x-ratelimit-reset")),
 	};
+	const sentRequestId = headerValue(testCase.headers, "x-request-id");
+	if (sentRequestId !== undefined) result.requestIdEcho = res.headers.get("x-request-id") === sentRequestId;
+	result.body = summarizeBody(text, volatileKeys);
+	return result;
 }
 
 function diff(want, got, path, out) {
@@ -167,6 +196,9 @@ async function main() {
 		if (diffs.length === 0) continue;
 		differing++;
 		console.log(`DIFF ${got.name}`);
+		if (diffs.some((d) => d.path === ".request" || d.path.startsWith(".request."))) {
+			console.log("  request changed: the case definition differs from the one recorded in golden");
+		}
 		for (const d of diffs) {
 			console.log(`  ${d.path.replace(/^\./, "") || "(case)"}`);
 			console.log(`    want: ${show(d.want)}`);

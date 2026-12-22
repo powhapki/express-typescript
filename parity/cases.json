@@ -9,6 +9,19 @@
 		"path": "/health-check",
 		"headers": { "X-Request-Id": "parity-test" }
 	},
+	{ "name": "health: head", "method": "HEAD", "path": "/health-check" },
+	{
+		"name": "health: if-none-match",
+		"method": "GET",
+		"path": "/health-check",
+		"headers": { "If-None-Match": "*" }
+	},
+	{
+		"name": "health: cors preflight",
+		"method": "OPTIONS",
+		"path": "/health-check",
+		"headers": { "Origin": "http://localhost:8080", "Access-Control-Request-Method": "GET" }
+	},
 	{ "name": "users: list", "method": "GET", "path": "/users" },
 	{ "name": "users: by id", "method": "GET", "path": "/users/1" },
 	{ "name": "users: not found", "method": "GET", "path": "/users/999" },
@@ -16,6 +29,8 @@
 	{ "name": "users: zero id", "method": "GET", "path": "/users/0" },
 	{ "name": "users: trailing slash", "method": "GET", "path": "/users/" },
 	{ "name": "users: uppercase", "method": "GET", "path": "/USERS" },
+	{ "name": "users: uppercase by id", "method": "GET", "path": "/USERS/1" },
+	{ "name": "users: by id trailing slash", "method": "GET", "path": "/users/1/" },
 	{
 		"name": "users: invalid json",
 		"method": "POST",
@@ -33,5 +48,12 @@
 	{ "name": "docs: swagger json", "method": "GET", "path": "/swagger.json" },
 	{ "name": "docs: ui root", "method": "GET", "path": "/" },
 	{ "name": "unknown: get", "method": "GET", "path": "/does-not-exist" },
-	{ "name": "unknown: delete", "method": "DELETE", "path": "/does-not-exist" }
+	{ "name": "unknown: delete", "method": "DELETE", "path": "/does-not-exist" },
+	{
+		"name": "unknown: post invalid json",
+		"method": "POST",
+		"path": "/does-not-exist",
+		"headers": { "Content-Type": "application/json" },
+		"body": "{bad"
+	}
 ]
