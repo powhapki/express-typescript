@@ -1,5 +1,3 @@
-import { existsSync, statSync } from "node:fs";
-import { dirname, resolve } from "node:path";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { StatusCodes } from "http-status-codes";
 import serveStatic from "serve-static";
@@ -12,12 +10,16 @@ import { generateSwaggerUiInit, swaggerUiHtml } from "@/fastify-app/swaggerUi";
 
 const openAPIDocument = generateOpenAPIDocument();
 const swaggerUiInit = generateSwaggerUiInit(openAPIDocument);
-const swaggerUiRoot = getAbsoluteSwaggerFsPath();
-// Misses are handled before invoking the middleware, so every middleware completion has a response path.
-const swaggerAssetMiddleware = serveStatic(swaggerUiRoot, { index: false, fallthrough: false });
+const defaultSwaggerUiRoot = getAbsoluteSwaggerFsPath();
+
+// Mirrors swagger-ui-express's trimQuery(req.url), which strips only the query string before suffix checks.
+function trimQuery(url: string): string {
+	const queryIndex = url.indexOf("?");
+	return queryIndex === -1 ? url : url.slice(0, queryIndex);
+}
 
 export function swaggerUiNotFoundHandler(request: FastifyRequest, reply: FastifyReply) {
-	const target = rawPathname(originalRequestUrl(request.raw));
+	const target = trimQuery(originalRequestUrl(request.raw));
 	if (target.endsWith("/package.json")) {
 		return reply.code(StatusCodes.NOT_FOUND).type("text/plain; charset=utf-8").send("Not Found");
 	}
@@ -27,55 +29,67 @@ export function swaggerUiNotFoundHandler(request: FastifyRequest, reply: Fastify
 	return reply.type("text/html; charset=utf-8").send(swaggerUiHtml);
 }
 
-async function serveSwaggerAsset(request: FastifyRequest, reply: FastifyReply) {
-	const originalUrl = originalRequestUrl(request.raw);
-	const target = rawPathname(originalUrl);
-	if (target.endsWith("/package.json") || target.endsWith("/swagger-ui-init.js")) {
-		return swaggerUiNotFoundHandler(request, reply);
-	}
+export function createOpenAPIRoutes(swaggerUiRoot = defaultSwaggerUiRoot) {
+	// Default fallthrough: true matches swagger-ui-express so missing/rejected paths fall through to HTML while FS errors reach finalhandler.
+	const swaggerAssetMiddleware = serveStatic(swaggerUiRoot, { index: false });
 
-	const rawPath = rawPathname(originalUrl);
-	let decodedPath: string;
-	try {
-		decodedPath = decodeURIComponent(rawPath);
-	} catch {
-		return swaggerUiNotFoundHandler(request, reply);
-	}
+	async function serveSwaggerAsset(request: FastifyRequest, reply: FastifyReply) {
+		const originalUrl = originalRequestUrl(request.raw);
+		const trimmedTarget = trimQuery(originalUrl);
+		if (trimmedTarget.endsWith("/package.json") || trimmedTarget.endsWith("/swagger-ui-init.js")) {
+			return swaggerUiNotFoundHandler(request, reply);
+		}
 
-	const filePath = resolve(swaggerUiRoot, `.${decodedPath}`);
-	if (
-		(decodedPath.endsWith("/") && (filePath !== swaggerUiRoot || rawPath.endsWith("/"))) ||
-		(filePath !== swaggerUiRoot && dirname(filePath) !== swaggerUiRoot) ||
-		!existsSync(filePath)
-	) {
-		return swaggerUiNotFoundHandler(request, reply);
-	}
-	const stats = statSync(filePath);
-	if (!stats.isFile() && (filePath !== swaggerUiRoot || !stats.isDirectory())) {
-		return swaggerUiNotFoundHandler(request, reply);
-	}
+		for (const [name, value] of Object.entries(reply.getHeaders())) {
+			if (value !== undefined) reply.raw.setHeader(name, value);
+		}
 
-	for (const [name, value] of Object.entries(reply.getHeaders())) {
-		if (value !== undefined) reply.raw.setHeader(name, value);
-	}
-	reply.hijack();
-	await new Promise<void>((resolveResponse) => {
-		reply.raw.once("finish", resolveResponse);
-		reply.raw.once("close", resolveResponse);
-		swaggerAssetMiddleware(request.raw, reply.raw, (error) => {
-			sendFinalHandler(request, reply, error ?? new Error(`Swagger UI asset did not respond: ${decodedPath}`));
+		type AssetOutcome = { type: "served" } | { type: "fallthrough" } | { type: "error"; error: unknown };
+		const outcome = await new Promise<AssetOutcome>((resolveOutcome) => {
+			const onDone = () => {
+				cleanup();
+				resolveOutcome({ type: "served" });
+			};
+			const cleanup = () => {
+				reply.raw.off("finish", onDone);
+				reply.raw.off("close", onDone);
+			};
+			reply.raw.once("finish", onDone);
+			reply.raw.once("close", onDone);
+
+			const savedUrl = request.raw.url;
+			request.raw.url = originalUrl;
+			try {
+				swaggerAssetMiddleware(request.raw, reply.raw, (error) => {
+					cleanup();
+					if (error) resolveOutcome({ type: "error", error });
+					else resolveOutcome({ type: "fallthrough" });
+				});
+			} finally {
+				request.raw.url = savedUrl;
+			}
 		});
-	});
-	return reply;
-}
 
-export async function openAPIRoutes(server: FastifyInstance) {
-	const swaggerJson = async (request: FastifyRequest, reply: FastifyReply) => {
-		const rawPath = rawPathname(originalRequestUrl(request.raw));
-		if (!/^\/swagger\.json\/?$/i.test(rawPath)) return reply.callNotFound();
-		return reply.type("application/json").send(openAPIDocument);
+		if (outcome.type === "served") {
+			reply.hijack();
+			return reply;
+		}
+		if (outcome.type === "error") {
+			return sendFinalHandler(request, reply, outcome.error);
+		}
+		return swaggerUiNotFoundHandler(request, reply);
+	}
+
+	return async function openAPIRoutesPlugin(server: FastifyInstance) {
+		const swaggerJson = async (request: FastifyRequest, reply: FastifyReply) => {
+			const rawPath = rawPathname(originalRequestUrl(request.raw));
+			if (!/^\/swagger\.json\/?$/i.test(rawPath)) return reply.callNotFound();
+			return reply.type("application/json").send(openAPIDocument);
+		};
+
+		server.get("/swagger.json", swaggerJson);
+		server.get("/*", serveSwaggerAsset);
 	};
-
-	server.get("/swagger.json", swaggerJson);
-	server.get("/*", serveSwaggerAsset);
 }
+
+export const openAPIRoutes = createOpenAPIRoutes();
