@@ -10,6 +10,7 @@ import { env } from "@/common/utils/envConfig";
 import { fresh } from "@/fastify-app/fresh";
 import { registerRateLimit } from "@/fastify-app/rateLimit";
 import { healthCheckRoutes } from "@/fastify-app/routes/healthCheck";
+import { openAPIRoutes } from "@/fastify-app/routes/openAPI";
 import { userRoutes } from "@/fastify-app/routes/users";
 
 // Express's etag package format, <length hex>-<sha1 base64, 27 chars>, so tags work across both servers (D14).
@@ -88,6 +89,7 @@ export async function buildServer() {
 
 	await server.register(healthCheckRoutes);
 	await server.register(userRoutes);
+	await server.register(openAPIRoutes);
 	await server.ready();
 	return server;
 }
