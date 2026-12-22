@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { maxHeaderSize } from "node:http";
+import { parse as legacyUrlParse } from "node:url";
 import cors from "@fastify/cors";
 import etag from "@fastify/etag";
 import helmet from "@fastify/helmet";
@@ -11,7 +12,7 @@ import { sendFinalHandler } from "@/fastify-app/finalHandler";
 import { fresh } from "@/fastify-app/fresh";
 import { registerJsonBodyParser } from "@/fastify-app/jsonBody";
 import { registerRateLimit } from "@/fastify-app/rateLimit";
-import { badUrlMarker, rawPathname } from "@/fastify-app/requestTarget";
+import { badUrlMarker, originalRequestUrl, rawPathname } from "@/fastify-app/requestTarget";
 import { healthCheckRoutes } from "@/fastify-app/routes/healthCheck";
 import { openAPIRoutes, swaggerUiNotFoundHandler } from "@/fastify-app/routes/openAPI";
 import { userRoutes } from "@/fastify-app/routes/users";
@@ -46,7 +47,7 @@ export async function buildServer() {
 			onBadUrl: (path, request, response) => {
 				const rawRequest = request as typeof request & { [badUrlMarker]?: string };
 				const previousPath = rawRequest[badUrlMarker];
-				rawRequest[badUrlMarker] = previousPath ?? path;
+				rawRequest[badUrlMarker] = previousPath ?? request.url ?? path;
 				const escapedPath = rawPathname(path).replace(/%/g, "%25");
 				// Escape malformed escapes once, force invalid target forms to the fallback, and never recurse.
 				request.url =
@@ -65,6 +66,39 @@ export async function buildServer() {
 
 	server.addHook("onRoute", (routeOptions) => {
 		if (routeOptions.method === "GET") routeOptions.method = ["GET", "HEAD"];
+	});
+
+	// Express's router uses parseurl@1.3.3 (fastpath for slash-prefixed targets without its 8 fallback code points) and returns 404 before middleware on legacy url.parse failure.
+	const parseUrlFallbackChars = new Set([0x09, 0x0a, 0x0c, 0x0d, 0x20, 0x23, 0xa0, 0xfeff]);
+	server.addHook("onRequest", async (request, reply) => {
+		const originalUrl = originalRequestUrl(request.raw);
+		if (originalUrl.startsWith("/")) {
+			let fastPath = true;
+			for (let i = 1; i < originalUrl.length; i++) {
+				if (parseUrlFallbackChars.has(originalUrl.charCodeAt(i))) {
+					fastPath = false;
+					break;
+				}
+			}
+			if (fastPath) return;
+		}
+		let parsedPathname: string | null = null;
+		try {
+			parsedPathname = legacyUrlParse(originalUrl).pathname;
+		} catch {
+			parsedPathname = null;
+		}
+		if (parsedPathname == null) {
+			const savedUrl = request.raw.url;
+			request.raw.url = originalUrl;
+			// Express sets X-Powered-By before routing, and Helmet has not run when router pathname parsing fails.
+			reply.header("X-Powered-By", "Express");
+			try {
+				return sendFinalHandler(request, reply);
+			} finally {
+				request.raw.url = savedUrl;
+			}
+		}
 	});
 
 	registerJsonBodyParser(server);
