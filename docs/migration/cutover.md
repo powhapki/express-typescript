@@ -15,11 +15,12 @@ Side-by-side local development (`src/fastify-app/index.ts` on `PORT_FASTIFY`, de
 
 ## Approved Differences
 
-See `docs/migration/decisions.md` for the full decision register. Three narrow differences from Express are explicitly approved by the customer:
+See `docs/migration/decisions.md` for the full decision register. Four narrow differences from baseline Express are explicitly approved by the customer:
 
 - **D15 (Confirmed, 2026-12-22)**: Fastify omits `X-Powered-By: Express` on `204` CORS preflight responses.
 - **D17 (Confirmed, 2026-12-22)**: Fastify's `@fastify/forwarded` trims both spaces and tabs in `X-Forwarded-For` (Express trims spaces only), so `request.ip` is used directly as the rate-limit key.
 - **D18 (Confirmed, amended 2026-12-23)**: Whenever `NODE_ENV` is not `production` (`development`, `test`, or unset, including the current Docker image), synchronous parser errors (such as unsupported JSON charset `415`) and malformed `/users/:id` decode errors render framework-internal stack frames via `finalhandler` (Express router frames vs Fastify hook frames), changing HTML bytes and `Content-Length`. Production (`NODE_ENV=production`) responses and standard invalid-JSON responses are byte-identical.
+- **D20 (Confirmed, 2026-12-23)**: In `src/index.ts`, Express 5's `app.listen` callback checks its `error` argument (e.g., `EADDRINUSE`), removes signal listeners, logs the bind error, and sets `process.exitCode = 1` instead of ignoring bind errors and logging readiness.
 
 ## Staging Verification
 
