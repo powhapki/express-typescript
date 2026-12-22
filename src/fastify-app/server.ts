@@ -68,9 +68,20 @@ export async function buildServer() {
 		if (routeOptions.method === "GET") routeOptions.method = ["GET", "HEAD"];
 	});
 
-	// Express's router returns 404 via finalhandler before middleware when legacy url.parse rejects the raw target.
+	// Express's router uses parseurl (fastpath for slash-prefixed targets without control/space/#) and returns 404 before middleware on legacy url.parse failure.
 	server.addHook("onRequest", async (request, reply) => {
 		const originalUrl = originalRequestUrl(request.raw);
+		if (originalUrl.startsWith("/")) {
+			let fastPath = true;
+			for (let i = 1; i < originalUrl.length; i++) {
+				const code = originalUrl.charCodeAt(i);
+				if (code <= 0x20 || code === 0x23 || code === 0x7f) {
+					fastPath = false;
+					break;
+				}
+			}
+			if (fastPath) return;
+		}
 		try {
 			legacyUrlParse(originalUrl);
 		} catch {

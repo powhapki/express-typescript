@@ -103,6 +103,10 @@ describe("Fastify OpenAPI Router", () => {
 				expect(dirRedirect.status).toBe(StatusCodes.MOVED_PERMANENTLY);
 				expect(dirRedirect.headers.location).toBe("http://localhost/./#frag");
 
+				const slashUserinfo = await rawHttpGet(port, "//%ZZ@localhost/swagger-ui-init.js");
+				expect(slashUserinfo.status).toBe(StatusCodes.OK);
+				expect(slashUserinfo.headers["content-type"]).toContain("application/javascript");
+
 				for (const target of [
 					"http://%FF@localhost/swagger-ui.css",
 					"http://%ZZ@localhost/swagger-ui.css",
