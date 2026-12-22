@@ -7,6 +7,7 @@ import Fastify from "fastify";
 import { env } from "@/common/utils/envConfig";
 import { registerRateLimit } from "@/fastify-app/rateLimit";
 import { healthCheckRoutes } from "@/fastify-app/routes/healthCheck";
+import { userRoutes } from "@/fastify-app/routes/users";
 
 export async function buildServer() {
 	const server = Fastify({
@@ -41,6 +42,7 @@ export async function buildServer() {
 	});
 
 	await server.register(healthCheckRoutes);
+	await server.register(userRoutes);
 	await server.ready();
 	return server;
 }
