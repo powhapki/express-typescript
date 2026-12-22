@@ -82,12 +82,16 @@ export async function buildServer() {
 			}
 			if (fastPath) return;
 		}
+		let parsedPathname: string | null = null;
 		try {
-			legacyUrlParse(originalUrl);
+			parsedPathname = legacyUrlParse(originalUrl).pathname;
 		} catch {
+			parsedPathname = null;
+		}
+		if (parsedPathname == null) {
 			const savedUrl = request.raw.url;
 			request.raw.url = originalUrl;
-			// Express sets X-Powered-By before routing, and Helmet has not run when legacy URL parsing fails.
+			// Express sets X-Powered-By before routing, and Helmet has not run when router pathname parsing fails.
 			reply.header("X-Powered-By", "Express");
 			try {
 				return sendFinalHandler(request, reply);

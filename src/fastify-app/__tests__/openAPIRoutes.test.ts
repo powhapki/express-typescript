@@ -107,16 +107,17 @@ describe("Fastify OpenAPI Router", () => {
 				expect(slashUserinfo.status).toBe(StatusCodes.OK);
 				expect(slashUserinfo.headers["content-type"]).toContain("application/javascript");
 
-				for (const target of [
-					"http://%FF@localhost/swagger-ui.css",
-					"http://%ZZ@localhost/swagger-ui.css",
-					"http://%FF@localhost/%ZZ",
-				]) {
-					const badUserinfo = await rawHttpGet(port, target);
-					expect(badUserinfo.status).toBe(StatusCodes.NOT_FOUND);
-					expect(badUserinfo.headers["x-powered-by"]).toBe("Express");
-					expect(badUserinfo.headers["content-type"]).toContain("text/html");
-					expect(badUserinfo.body).toContain("Cannot GET resource");
+				for (const [target, expectedText] of [
+					["http://%FF@localhost/swagger-ui.css", "Cannot GET resource"],
+					["http://%ZZ@localhost/swagger-ui.css", "Cannot GET resource"],
+					["http://%FF@localhost/%ZZ", "Cannot GET resource"],
+					["ssh://swagger-ui-init.js", "Cannot GET null"],
+				] as const) {
+					const badTarget = await rawHttpGet(port, target);
+					expect(badTarget.status).toBe(StatusCodes.NOT_FOUND);
+					expect(badTarget.headers["x-powered-by"]).toBe("Express");
+					expect(badTarget.headers["content-type"]).toContain("text/html");
+					expect(badTarget.body).toContain(expectedText);
 				}
 			} finally {
 				await wireApp.close();
