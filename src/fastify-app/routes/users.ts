@@ -2,10 +2,12 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { GetUserSchema } from "@/api/user/userModel";
 import { userService } from "@/api/user/userService";
+import { originalRequestUrl, rawPathname } from "@/fastify-app/requestTarget";
 import { validateRequest } from "@/fastify-app/validateRequest";
 
 export async function userRoutes(server: FastifyInstance) {
-	const findAll = async (_request: FastifyRequest, reply: FastifyReply) => {
+	const findAll = async (request: FastifyRequest, reply: FastifyReply) => {
+		if (!/^\/users\/{0,2}$/i.test(rawPathname(originalRequestUrl(request.raw)))) return reply.callNotFound();
 		const serviceResponse = await userService.findAll();
 		return reply.code(serviceResponse.statusCode).send(serviceResponse);
 	};
@@ -16,7 +18,14 @@ export async function userRoutes(server: FastifyInstance) {
 
 	server.get<{ Params: { id: string } }>(
 		"/users/:id",
-		{ preHandler: validateRequest(GetUserSchema) },
+		{
+			preHandler: [
+				async (request, reply) => {
+					if (!/^\/users\/[^/]+\/?$/i.test(rawPathname(originalRequestUrl(request.raw)))) return reply.callNotFound();
+				},
+				validateRequest(GetUserSchema),
+			],
+		},
 		async (request, reply) => {
 			// Like the Express controller, parse the raw param rather than the Zod-transformed value.
 			const id = Number.parseInt(request.params.id, 10);
