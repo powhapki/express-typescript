@@ -47,7 +47,7 @@ export async function buildServer() {
 			onBadUrl: (path, request, response) => {
 				const rawRequest = request as typeof request & { [badUrlMarker]?: string };
 				const previousPath = rawRequest[badUrlMarker];
-				rawRequest[badUrlMarker] = previousPath ?? path;
+				rawRequest[badUrlMarker] = previousPath ?? request.url ?? path;
 				const escapedPath = rawPathname(path).replace(/%/g, "%25");
 				// Escape malformed escapes once, force invalid target forms to the fallback, and never recurse.
 				request.url =
@@ -76,6 +76,8 @@ export async function buildServer() {
 		} catch {
 			const savedUrl = request.raw.url;
 			request.raw.url = originalUrl;
+			// Express sets X-Powered-By before routing, and Helmet has not run when legacy URL parsing fails.
+			reply.header("X-Powered-By", "Express");
 			try {
 				return sendFinalHandler(request, reply);
 			} finally {
