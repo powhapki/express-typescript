@@ -28,6 +28,8 @@ export async function buildServer() {
 		trustProxy: true,
 		// Express uses Node's default 5s keep-alive timeout; Fastify defaults to 72s.
 		keepAliveTimeout: 5000,
+		// Express uses Node's default 300s request timeout; Fastify defaults to no timeout.
+		requestTimeout: 300_000,
 		// Express runs the GET handler for HEAD (see onRoute below); Fastify's generated HEAD routes force a content-length on 304s.
 		exposeHeadRoutes: false,
 		routerOptions: {
@@ -38,6 +40,9 @@ export async function buildServer() {
 			maxParamLength: maxHeaderSize,
 		},
 	});
+
+	// Express leaves clientError to Node, so remove Fastify's JSON handler and preserve native parser/socket behavior.
+	server.server.removeAllListeners("clientError");
 
 	server.addHook("onRoute", (routeOptions) => {
 		if (routeOptions.method === "GET") routeOptions.method = ["GET", "HEAD"];
