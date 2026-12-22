@@ -32,6 +32,8 @@
 		"http-status-codes": "2.3.0",
 		"pino": "9.14.0",
 		"pino-http": "10.5.0",
+		"serve-static": "2.2.0",
+		"swagger-ui-dist": "5.26.2",
 		"swagger-ui-express": "5.0.1",
 		"zod": "3.25.76"
 	},
@@ -41,6 +43,7 @@
 		"@types/cors": "2.8.19",
 		"@types/express": "5.0.3",
 		"@types/finalhandler": "1.2.4",
+		"@types/serve-static": "^2.2.0",
 		"@types/supertest": "6.0.3",
 		"@types/swagger-ui-express": "4.1.8",
 		"@vitest/coverage-v8": "3.2.4",

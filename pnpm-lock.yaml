@@ -56,6 +56,12 @@ importers:
       pino-http:
         specifier: 10.5.0
         version: 10.5.0
+      serve-static:
+        specifier: 2.2.0
+        version: 2.2.0
+      swagger-ui-dist:
+        specifier: 5.26.2
+        version: 5.26.2
       swagger-ui-express:
         specifier: 5.0.1
         version: 5.0.1(express@5.2.1)
@@ -78,6 +84,9 @@ importers:
       '@types/finalhandler':
         specifier: 1.2.4
         version: 1.2.4
+      '@types/serve-static':
+        specifier: ^2.2.0
+        version: 2.2.0
       '@types/supertest':
         specifier: 6.0.3
         version: 6.0.3

@@ -3,16 +3,19 @@ import { maxHeaderSize } from "node:http";
 import cors from "@fastify/cors";
 import etag from "@fastify/etag";
 import helmet from "@fastify/helmet";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import { StatusCodes } from "http-status-codes";
 
 import { env } from "@/common/utils/envConfig";
+import { sendFinalHandler } from "@/fastify-app/finalHandler";
 import { fresh } from "@/fastify-app/fresh";
 import { registerJsonBodyParser } from "@/fastify-app/jsonBody";
 import { registerRateLimit } from "@/fastify-app/rateLimit";
 import { healthCheckRoutes } from "@/fastify-app/routes/healthCheck";
-import { openAPIRoutes } from "@/fastify-app/routes/openAPI";
+import { openAPIRoutes, swaggerUiNotFoundHandler } from "@/fastify-app/routes/openAPI";
 import { userRoutes } from "@/fastify-app/routes/users";
+
+const badUrlMarker = Symbol("badUrlMarker");
 
 // Express's etag package format, <length hex>-<sha1 base64, 27 chars>, so tags work across both servers (D14).
 function expressEtagHash(payload: string | Buffer): string {
@@ -21,7 +24,8 @@ function expressEtagHash(payload: string | Buffer): string {
 }
 
 export async function buildServer() {
-	const server = Fastify({
+	let server: FastifyInstance;
+	server = Fastify({
 		logger: true,
 		requestIdHeader: "x-request-id",
 		// Express generates a UUID when the client sends no X-Request-Id; Fastify defaults to "req-1".
@@ -40,6 +44,11 @@ export async function buildServer() {
 			ignoreTrailingSlash: true,
 			// Express has no route-parameter length cap (only Node's header size limit); Fastify defaults to 100 and answers 414.
 			maxParamLength: maxHeaderSize,
+			onBadUrl: (path, request, response) => {
+				(request as typeof request & { [badUrlMarker]?: true })[badUrlMarker] = true;
+				request.url = path.replace(/%/g, "%25");
+				server.routing(request, response);
+			},
 		},
 	});
 
@@ -90,9 +99,25 @@ export async function buildServer() {
 		reply.header("X-Request-Id", request.id);
 	});
 
+	server.addHook("preHandler", async (request, reply) => {
+		const isBadUrl = (request.raw as typeof request.raw & { [badUrlMarker]?: true })[badUrlMarker];
+		if (!isBadUrl || request.routeOptions.url !== "/users/:id") return;
+		const { id } = request.params as { id: string };
+		try {
+			decodeURIComponent(id);
+		} catch (error) {
+			// Express's route matching reports malformed parameters after the global middleware has run.
+			const decodeError = error as URIError & { status?: number };
+			decodeError.message = `Failed to decode param '${id}'`;
+			decodeError.status = StatusCodes.BAD_REQUEST;
+			return sendFinalHandler(request, reply, decodeError);
+		}
+	});
+
 	await server.register(healthCheckRoutes);
 	await server.register(userRoutes);
 	await server.register(openAPIRoutes);
+	server.setNotFoundHandler(swaggerUiNotFoundHandler);
 	await server.ready();
 	return server;
 }
